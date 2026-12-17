@@ -261,6 +261,10 @@ details[open] summary::after{transform:rotate(225deg)}
 .end .ft{margin-top:40px;font-family:'Jost',sans-serif;font-size:10.5px;letter-spacing:.3em;color:#b5b1a8}
 
 /* ── 모달 ── */
+#bgm{position:fixed;top:12px;right:max(12px,calc(50% - 208px));z-index:100;width:38px;height:38px;display:flex;align-items:center;justify-content:center;background:none;border:0;box-shadow:none;color:#f4ecd8;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 0 1.5px rgba(70,58,46,.75)) drop-shadow(0 1px 4px rgba(70,58,46,.45))}
+#bgm svg{width:20px;height:20px;fill:currentColor;stroke:none;animation:bgmspin 3.2s linear infinite;animation-play-state:paused}
+#bgm.on svg{animation-play-state:running}
+@keyframes bgmspin{to{transform:rotate(360deg)}}
 .modal{position:fixed;inset:0;z-index:110;background:rgba(40,38,34,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;transition:.3s}
 .modal.on{opacity:1;visibility:visible}
 .modal .box{width:100%;max-width:440px;max-height:86vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:24px 22px 28px;transform:translateY(30px);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
@@ -659,7 +663,7 @@ const ADDRESS='충청북도 청주시 흥덕구 현암로 8-43', NAME='레비아
 const VENUE_LAT=null, VENUE_LNG=null; /* 좌표를 알면 넣어두세요 (비워두면 주소로 자동 검색) */
 const box=document.getElementById('mapbox'); if(!box) return;
 const dbg=/mapdebug/.test(location.hash);
-const st=msg=>{if(!dbg)return;let e=document.getElementById('mapst');if(!e){e=document.createElement('div');e.id='mapst';e.style.cssText='position:absolute;left:0;right:0;bottom:0;z-index:9;padding:6px 10px;font:11px/1.5 monospace;background:rgba(255,255,255,.92);color:#333;word-break:break-all';box.appendChild(e)}const nm=document.getElementById('nmap');e.textContent='v39 '+msg+' | box '+box.offsetWidth+'x'+box.offsetHeight+' | nmap '+nm.offsetWidth+'x'+nm.offsetHeight+' | imgs '+nm.querySelectorAll('img').length};
+const st=msg=>{if(!dbg)return;let e=document.getElementById('mapst');if(!e){e=document.createElement('div');e.id='mapst';e.style.cssText='position:absolute;left:0;right:0;bottom:0;z-index:9;padding:6px 10px;font:11px/1.5 monospace;background:rgba(255,255,255,.92);color:#333;word-break:break-all';box.appendChild(e)}const nm=document.getElementById('nmap');e.textContent='v43 '+msg+' | box '+box.offsetWidth+'x'+box.offsetHeight+' | nmap '+nm.offsetWidth+'x'+nm.offsetHeight+' | imgs '+nm.querySelectorAll('img').length};
 st('시작');
 const fallback=why=>{box.classList.add('fb');st('fallback');const h=box.querySelector('[data-mapkey-hint]');if(h&&!NAVER_MAP_CLIENT_ID)h.hidden=false;
   /* 주소 끝에 #mapdebug 를 붙여 열면 지도가 안 뜨는 원인을 카드에 보여줍니다 */
@@ -832,6 +836,26 @@ setTimeout(unlock,6500); /* 안전장치: 어떤 경우에도 6.5초 뒤에는 �
   const pill=()=>{if(!/gallery/.test(location.hash+location.search)||Q('.gedpill')||panel)return;const b=document.createElement('button');b.type='button';b.className='gedpill';b.textContent='갤러리 편집';b.onclick=open;document.body.appendChild(b)};
   let taps=[];const h=Q('.gal .hd h2');if(h)h.addEventListener('click',()=>{const n=Date.now();taps=taps.filter(t=>n-t<1500);taps.push(n);if(taps.length>=5){taps=[];open()}});
   if(/gallery/.test(location.hash+location.search)){pill();setTimeout(open,350)}
+})();
+</script>
+<button id="bgm" type="button" aria-label="배경음악 켜기/끄기"><svg viewBox="0 0 24 24"><ellipse cx="8.6" cy="17.6" rx="3.7" ry="3.1" transform="rotate(-18 8.6 17.6)"/><rect x="11.4" y="3.6" width="1.7" height="14"/><path d="M13.1 3.6c3.4.4 5.6 2 5.6 5.2-1.4-1.6-3-2.3-5.6-2.5z"/></svg></button>
+<script>
+/* 배경음악: 첫 터치(탭)에서 서서히 시작, 버튼으로 끄고 켜기. bgm.mp3 는 index.html 과 같은 폴더에 두세요 */
+(function(){
+const btn=document.getElementById('bgm');
+if(/edit|contact|gallery/.test(location.hash)){btn.hidden=true;return}
+const a=new Audio('bgm.mp3');a.loop=true;a.preload='auto';a.volume=0;
+const VOL=.6;let on=false,off=false,ft=null,started=false;
+const ui=()=>btn.classList.toggle('on',on);
+const fade=(to,ms,done)=>{clearInterval(ft);const from=a.volume,t0=Date.now();ft=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k>=1){clearInterval(ft);done&&done()}},60)};
+const play=()=>{const r=a.play();if(r&&r.then)return r.then(()=>{on=true;started=true;ui();fade(VOL,2500)});on=true;ui();return Promise.resolve()};
+const stop=()=>{on=false;ui();fade(0,400,()=>a.pause())};
+const E=['pointerup','touchend','click','keydown'];
+const first=ev=>{if(off||started||(ev.target&&ev.target.closest&&ev.target.closest('#bgm')))return;play().then(()=>E.forEach(n=>document.removeEventListener(n,first,true))).catch(()=>{})};
+E.forEach(n=>document.addEventListener(n,first,true));
+btn.addEventListener('click',e=>{e.stopPropagation();if(on){off=true;stop()}else{off=false;a.volume=0;play().catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(on)a.pause()}else if(on)a.play().catch(()=>{})});
+ui();
 })();
 </script>
 </body></html>

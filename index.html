@@ -410,7 +410,7 @@ body.ived .ivpics .im{outline:1.5px dashed #c48a8a;outline-offset:-2px;cursor:po
   <div class="ipane"><p>입구에 웰컴 드링크가 준비되어 있습니다.<br>식전에 가볍게 즐기시며 잠시 여유를 누려 주세요.</p><p>잔디밭에는 스탠딩 테이블도 마련되어 있으니<br>편안하게 담소 나누시기 바랍니다.</p></div>
   <div class="ipane"><p>주차장은 예식장 건물 맞은편에 있으며<br>주차요원이 정성껏 안내해 드립니다.</p><p>공간은 넉넉하게 마련되어 있으나<br>진입로가 협소하여 혼잡할 수 있사오니<br>조금 여유 있게 도착해 주시기 바랍니다.</p><p>먼 길 오시는 걸음, 부담 없이 와 주세요.</p></div>
   <div class="ipane"><p>식사는 예식 30분 전인<br>12시 30분부터 가능합니다.</p><p>귀한 발걸음 해 주신 분들께서<br>따뜻한 마음으로 함께 나누시며<br>즐거운 시간 보내시기를 바랍니다.</p></div>
-  <div class="ipane"><p>레비아힐 중앙 건물에 카페가 있습니다.</p><p>예식 시간보다 조금 일찍 도착하신 분들께서는<br>잠시 차 한잔하며 편안히 쉬어 가셔도 좋겠습니다.</p></div>
+  <div class="ipane"><p>레비아힐 중앙 건물에는<br>일반 카페가 운영 중입니다.(유료)</p><p>예식 시간보다 조금 일찍 도착하신 분들이나<br>예식 후 이야기를 나누고 싶으신 분들께서는<br>가운데 건물 카페를 이용하셔도 좋습니다.</p></div>
 </section>
 
 <section class="gift">
@@ -665,7 +665,7 @@ const ADDRESS='충청북도 청주시 흥덕구 현암로 8-43', NAME='레비아
 const VENUE_LAT=null, VENUE_LNG=null; /* 좌표를 알면 넣어두세요 (비워두면 주소로 자동 검색) */
 const box=document.getElementById('mapbox'); if(!box) return;
 const dbg=/mapdebug/.test(location.hash);
-const st=msg=>{if(!dbg)return;let e=document.getElementById('mapst');if(!e){e=document.createElement('div');e.id='mapst';e.style.cssText='position:absolute;left:0;right:0;bottom:0;z-index:9;padding:6px 10px;font:11px/1.5 monospace;background:rgba(255,255,255,.92);color:#333;word-break:break-all';box.appendChild(e)}const nm=document.getElementById('nmap');e.textContent='v51 '+msg+' | box '+box.offsetWidth+'x'+box.offsetHeight+' | nmap '+nm.offsetWidth+'x'+nm.offsetHeight+' | imgs '+nm.querySelectorAll('img').length};
+const st=msg=>{if(!dbg)return;let e=document.getElementById('mapst');if(!e){e=document.createElement('div');e.id='mapst';e.style.cssText='position:absolute;left:0;right:0;bottom:0;z-index:9;padding:6px 10px;font:11px/1.5 monospace;background:rgba(255,255,255,.92);color:#333;word-break:break-all';box.appendChild(e)}const nm=document.getElementById('nmap');e.textContent='v54 '+msg+' | box '+box.offsetWidth+'x'+box.offsetHeight+' | nmap '+nm.offsetWidth+'x'+nm.offsetHeight+' | imgs '+nm.querySelectorAll('img').length};
 st('시작');
 const fallback=why=>{box.classList.add('fb');st('fallback');const h=box.querySelector('[data-mapkey-hint]');if(h&&!NAVER_MAP_CLIENT_ID)h.hidden=false;
   /* 주소 끝에 #mapdebug 를 붙여 열면 지도가 안 뜨는 원인을 카드에 보여줍니다 */

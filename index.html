@@ -132,6 +132,11 @@ body.ived [data-ivpic]{cursor:pointer;outline:2px dashed #c48a8a;outline-offset:
 .gthumbs img,.gthumbs .pt{width:100%;aspect-ratio:77/82;object-fit:cover}
 .gthumbs img{cursor:pointer!important;opacity:.72;transition:opacity .3s}
 .gthumbs img.on{opacity:1}
+.gthumbs .ph{visibility:hidden}
+.gdots{display:flex;justify-content:center;gap:9px;margin-top:18px}
+.gdots button{position:relative;width:8px;height:8px;border-radius:50%;background:#d9d5cc;padding:0;transition:background .25s}
+.gdots button::after{content:'';position:absolute;inset:-9px}
+.gdots button.on{background:#2f2e2b}
 .gthumbs .pt{background:#ebe6dd;display:flex;align-items:center;justify-content:center;font-size:9.5px;color:#aaa69d;text-align:center;line-height:1.4}
 
 /* ── 오시는 길 ── */
@@ -636,14 +641,28 @@ const toast=m=>window.__toast(m);
 /* 남은 일수 */
 (()=>{const t=new Date(),a=new Date(t.getFullYear(),t.getMonth(),t.getDate()),n=Math.round((new Date(2027,3,3)-a)/864e5);$$('[data-dn]').forEach(e=>e.textContent=(n>0?n:0)+'일')})();
 /* 갤러리: 썸네일을 누르면 큰 사진이 바뀌고, 큰 사진을 누르면 크게 보기 */
-window.__galInit=()=>{const main=$('#gmain'),th=$$('#grid img');if(!main||!th.length)return;let cur=0;
+window.__galInit=()=>{const main=$('#gmain'),gr=$('#grid'),th=$$('#grid img');if(!main||!gr||!th.length)return;let cur=0,page=0;
+  const per=8,pages=Math.ceil(th.length/per);let dots=null;const fill=[];
+  $$('#grid .ph').forEach(e=>e.remove());const od=$('#gdots');if(od)od.remove();
+  const goPage=p=>{if(pages<2)return;page=Math.max(0,Math.min(pages-1,p));let c=0;
+    th.forEach((t,k)=>{const v=Math.floor(k/per)===page;t.style.display=v?'':'none';if(v)c++});
+    fill.forEach((f,i)=>{f.style.display=i<per-c?'':'none'});
+    if(dots)[...dots.children].forEach((b,i)=>b.classList.toggle('on',i===page))};
+  if(pages>1){$$('#grid .pt').forEach(e=>e.remove());
+    for(let i=0;i<per-1;i++){const f=document.createElement('div');f.className='pt ph';gr.appendChild(f);fill.push(f)}
+    dots=document.createElement('div');dots.id='gdots';dots.className='gdots';
+    for(let p=0;p<pages;p++){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',(p+1)+'번째 사진 목록');b.onclick=()=>goPage(p);dots.appendChild(b)}
+    gr.after(dots);goPage(0)}
   const show=k=>{cur=(k+th.length)%th.length;const t=th[cur];th.forEach(x=>x.classList.toggle('on',x===t));
+    if(pages>1)goPage(Math.floor(cur/per));
     main.style.opacity=0;setTimeout(()=>{main.src=t.src;main.style.objectPosition=t.dataset.pos||'50% 50%';main.style.opacity=1},200)};
   th.forEach((t,k)=>{t.onclick=()=>show(k)});
   main.onclick=()=>window.__lbOpen&&window.__lbOpen(cur);
   window.__lbOnClose=k=>{if(k!==cur)show(k)};
   let x0=null,y0=0;main.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
-  main.ontouchend=e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))show(cur+(dx<0?1:-1))}};
+  main.ontouchend=e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))show(cur+(dx<0?1:-1))};
+  if(pages>1){let gx=null,gy=0;gr.ontouchstart=e=>{gx=e.touches[0].clientX;gy=e.touches[0].clientY};
+    gr.ontouchend=e=>{if(gx==null)return;const dx=e.changedTouches[0].clientX-gx,dy=e.changedTouches[0].clientY-gy;gx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)goPage(page+(dx<0?1:-1))}}};
 window.__galInit();
 /* 안내 탭 */
 $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.info .pane').forEach((p,k)=>p.classList.toggle('on',k==+b.dataset.t))});
@@ -688,7 +707,7 @@ const ADDRESS='충청북도 청주시 흥덕구 현암로 8-43', NAME='레비아
 const VENUE_LAT=null, VENUE_LNG=null; /* 좌표를 알면 넣어두세요 (비워두면 주소로 자동 검색) */
 const box=document.getElementById('mapbox'); if(!box) return;
 const dbg=/mapdebug/.test(location.hash);
-const st=msg=>{if(!dbg)return;let e=document.getElementById('mapst');if(!e){e=document.createElement('div');e.id='mapst';e.style.cssText='position:absolute;left:0;right:0;bottom:0;z-index:9;padding:6px 10px;font:11px/1.5 monospace;background:rgba(255,255,255,.92);color:#333;word-break:break-all';box.appendChild(e)}const nm=document.getElementById('nmap');e.textContent='v62 '+msg+' | box '+box.offsetWidth+'x'+box.offsetHeight+' | nmap '+nm.offsetWidth+'x'+nm.offsetHeight+' | imgs '+nm.querySelectorAll('img').length};
+const st=msg=>{if(!dbg)return;let e=document.getElementById('mapst');if(!e){e=document.createElement('div');e.id='mapst';e.style.cssText='position:absolute;left:0;right:0;bottom:0;z-index:9;padding:6px 10px;font:11px/1.5 monospace;background:rgba(255,255,255,.92);color:#333;word-break:break-all';box.appendChild(e)}const nm=document.getElementById('nmap');e.textContent='v63 '+msg+' | box '+box.offsetWidth+'x'+box.offsetHeight+' | nmap '+nm.offsetWidth+'x'+nm.offsetHeight+' | imgs '+nm.querySelectorAll('img').length};
 st('시작');
 const fallback=why=>{box.classList.add('fb');st('fallback');const h=box.querySelector('[data-mapkey-hint]');if(h&&!NAVER_MAP_CLIENT_ID)h.hidden=false;
   /* 주소 끝에 #mapdebug 를 붙여 열면 지도가 안 뜨는 원인을 카드에 보여줍니다 */

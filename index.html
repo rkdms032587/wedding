@@ -252,6 +252,12 @@ details[open] summary::after{transform:rotate(225deg)}
 
 [data-mapkey-hint][hidden]{display:none!important}
 /* ── 마무리 ── */
+.snap{background:var(--bg);padding:44px 28px 64px;text-align:center}
+section.gb{background:var(--card)}
+.snap .hd{margin-bottom:20px}
+.snap p{font-size:13.5px;line-height:1.95;color:#6d6c66;margin:0 0 24px}
+.snap .sbtn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;max-width:340px;margin:0 auto;padding:16px 10px;background:#f1ebe1;color:#2a2926;font-size:14px;font-weight:500;letter-spacing:.02em;border-radius:3px}
+.snap .sbtn svg{width:19px;height:19px;fill:#2a2926;flex:none}
 .end{padding:84px 28px 56px}
 .end .ty{font-family:'Pinyon Script',cursive;font-size:54px;line-height:1.2;color:#3d3c38;margin:0}
 .end p{font-size:13.5px;color:#6d6c66;margin:0}
@@ -427,6 +433,12 @@ body.ived .ivpics .im{outline:1.5px dashed #c48a8a;outline-offset:-2px;cursor:po
   <button type="button" class="pill rv" data-open="mRsvp">참석 의사 전달하기</button>
 </section>
 
+<section class="snap">
+  <div class="hd"><h2 class="scr rv">Photo</h2><p class="k rv">현장사진 공유</p></div>
+  <p class="rv">함께해 주신 분들의 눈에 담긴 저희의 하루를<br>소중히 간직하고자 합니다.<br>현장에서 찍으신 사진을 전해 주시면 감사하겠습니다.</p>
+  <button type="button" class="sbtn rv" id="snapBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.200L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2.200a2.800 2.800 0 1 0 0-5.600 2.800 2.800 0 0 0 0 5.600z"/></svg>사진 전해주기</button>
+</section>
+
 <section class="gb">
   <div class="hd"><h2 class="scr rv">Guestbook</h2><p class="k rv">축하 메시지를 남겨주세요</p></div>
   <div class="gbf rv"><input id="gbn" placeholder="이름" maxlength="20" autocomplete="name"><textarea id="gbm" placeholder="축하 메시지를 남겨주세요" maxlength="300"></textarea>
@@ -442,6 +454,12 @@ body.ived .ivpics .im{outline:1.5px dashed #c48a8a;outline-offset:-2px;cursor:po
 
 </main>
 
+<script>
+/* 스냅: 하객이 사진을 올릴 공유 폴더/앨범 링크를 아래 SNAP_URL 에 넣으세요 */
+(()=>{const SNAP_URL='';
+const b=document.getElementById('snapBtn');if(!b)return;
+b.addEventListener('click',()=>{if(SNAP_URL){window.open(SNAP_URL,'_blank','noopener')}else if(window.__toast){window.__toast('사진 전달 링크를 준비하고 있어요')}})})();
+</script>
 <!-- 연락하기 -->
 <div class="modal" id="mContact"><div class="box">
   <h3>연락하기<button type="button" data-close="" aria-label="닫기">×</button></h3>
@@ -665,7 +683,7 @@ const ADDRESS='충청북도 청주시 흥덕구 현암로 8-43', NAME='레비아
 const VENUE_LAT=null, VENUE_LNG=null; /* 좌표를 알면 넣어두세요 (비워두면 주소로 자동 검색) */
 const box=document.getElementById('mapbox'); if(!box) return;
 const dbg=/mapdebug/.test(location.hash);
-const st=msg=>{if(!dbg)return;let e=document.getElementById('mapst');if(!e){e=document.createElement('div');e.id='mapst';e.style.cssText='position:absolute;left:0;right:0;bottom:0;z-index:9;padding:6px 10px;font:11px/1.5 monospace;background:rgba(255,255,255,.92);color:#333;word-break:break-all';box.appendChild(e)}const nm=document.getElementById('nmap');e.textContent='v54 '+msg+' | box '+box.offsetWidth+'x'+box.offsetHeight+' | nmap '+nm.offsetWidth+'x'+nm.offsetHeight+' | imgs '+nm.querySelectorAll('img').length};
+const st=msg=>{if(!dbg)return;let e=document.getElementById('mapst');if(!e){e=document.createElement('div');e.id='mapst';e.style.cssText='position:absolute;left:0;right:0;bottom:0;z-index:9;padding:6px 10px;font:11px/1.5 monospace;background:rgba(255,255,255,.92);color:#333;word-break:break-all';box.appendChild(e)}const nm=document.getElementById('nmap');e.textContent='v58 '+msg+' | box '+box.offsetWidth+'x'+box.offsetHeight+' | nmap '+nm.offsetWidth+'x'+nm.offsetHeight+' | imgs '+nm.querySelectorAll('img').length};
 st('시작');
 const fallback=why=>{box.classList.add('fb');st('fallback');const h=box.querySelector('[data-mapkey-hint]');if(h&&!NAVER_MAP_CLIENT_ID)h.hidden=false;
   /* 주소 끝에 #mapdebug 를 붙여 열면 지도가 안 뜨는 원인을 카드에 보여줍니다 */
